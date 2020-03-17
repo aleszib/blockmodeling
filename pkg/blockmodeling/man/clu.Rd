@@ -7,14 +7,16 @@
 %- Also NEED an '\alias' for EACH other topic documented here.
 \title{Function for extraction of some elements for objects, returend by functions for Generalized blockmodeling}
 \description{
-Function for extraction of clu (partition), all best clus (partitions), IM (image or blockmodel) and err (total error or inconsistency) for objects, returned by functions \code{\link{critFunC}} or \code{\link{optRandomParC}}.}
-
+Functions for extraction of partition (\code{clu}), all best partitions (\code{partitions}),
+image or blockmodel (\code{IM})) and  total error or inconsistency (\code{err}) for objects,
+returned by functions \code{\link{critFunC}} or \code{\link{optRandomParC}}.
+}
 \usage{
 clu(res, which = 1, ...)
+partitions(res)
 IM(res, which = 1, drop=TRUE, ...)
 EM(res, which = 1, drop=TRUE, ...)
 err(res, ...)
-partitions(res)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
