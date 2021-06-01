@@ -1,8 +1,9 @@
-#' Calculate the value of the Relative Fit function
+#' @encoding UTF-8
+#' @title Calculate the value of the Relative Fit function
 #'
 #' @description The function calculates the value of the Relative Fit function.
 #' @param res An object returned by the function \code{optRandomParC}.
-#' @param k The number of randomized networks for the estimation of the expected value of a criterion function. It has to be as high as possible.
+#' @param m The number of randomized networks for the estimation of the expected value of a criterion function. It has to be as high as possible. Defaults to 10.
 #' @param loops Whether loops are allowed in randomized networks or not, default \code{TRUE}.
 #' @return
 #' \itemize{
@@ -22,15 +23,15 @@
 #' net[clu == 2, clu == 1] <- rnorm(n = tclu[2] * tclu[1], mean = 0, sd = 1)
 #' net[clu == 2, clu == 2] <- rnorm(n = tclu[2] * tclu[2], mean = 0, sd = 1)
 #' # Install package blockmodeling and then run the following lines.
-#' #res <- optRandomParC(M = net, k = 2, rep = 10, approaches = "hom", homFun = "ss", blocks = "com")
-#' #RF(res = res, k = 100, loops = TRUE)
+#' res <- optRandomParC(M = net, k = 2, rep = 10, approaches = "hom", homFun = "ss", blocks = "com")
+#' RF(res = res, k = 100, loops = TRUE)
 #' @seealso \code{optRandomParC}
 #' @author Marjan Cugmas and Ales Ziberna
-#' @references Cugmas, M., Ziberna, A., & Ferligoj, A. (2019). Mechanisms Generating Asymmetric Core-Cohesive Blockmodels. Metodoloski Zvezki, 16(1), 17-41.
+#' @references Cugmas, M., Žiberna, A., & Ferligoj, A. (2019). Mechanisms Generating Asymmetric Core-Cohesive Blockmodels. Metodološki Zvezki, 16(1), 17-41.
 
-RF <- function(res, k = 10, loops = TRUE){
-  errs <- vector(length = k)
-  for (i in 1:k){
+RF <- function(res, m = 10, loops = TRUE){
+  errs <- vector(length = m)
+  for (i in 1:m){
     randomized <- matrix(sample(res$initial.param$M), nrow = nrow(res$initial.param$M))
     if (loops == FALSE){
       diagonalni <- diag(randomized)[diag(randomized) != 0]
