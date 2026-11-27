@@ -2,6 +2,7 @@
 % Please edit documentation in R/upAndDownSearch.R
 \name{upAndDownSearch}
 \alias{upAndDownSearch}
+\alias{mergeAndSplit}
 \alias{stochBlockForUDS}
 \title{Perform Up-and-Down Search Optimization}
 \usage{
@@ -13,7 +14,22 @@ upAndDownSearch(
   nRep = 100,
   minPmove = 0.2,
   pFitSumTreshMoveBest = 5,
-  ...
+  ...,
+  maxTry = 100,
+  minCluSize = 1
+)
+
+mergeAndSplit(
+  data,
+  initPart,
+  initFit,
+  optimFun,
+  nRep = 100,
+  minPmove = 0.2,
+  pFitSumTreshMoveBest = 5,
+  ...,
+  maxTry = 100,
+  minCluSize = 1
 )
 
 stochBlockForUDS(data, initPart, ...)
@@ -33,21 +49,25 @@ stochBlockForUDS(data, initPart, ...)
 
 \item{pFitSumTreshMoveBest}{Numeric. The threshold for the sum of 1 - probabilities of moving to a new partition before reverting to the best partition. Defaults to 5.}
 
-\item{...}{Additional paramters to optimFun.}
+\item{...}{Additional arguments passed to \code{optimFun}.}
+
+\item{maxTry}{Integer. The maximum number of attempts to find a valid split. Defaults to 100.}
+
+\item{minCluSize}{Integer. The minimum size of each of the two clusters created by a split. Defaults to 1. The cluster must be at least twice as large as the minimum cluster size to be considered for splitting.}
 }
 \value{
 A list with the following components:
 \describe{
   \item{data}{The input data.}
-  \item{finalPart}{The final partition obtained.}
-  \item{finalFit}{The final fitness value after the search.}
-  \item{searchHistory}{A list containing the history of partitions and fitness values during the search.}
+  \item{bestPart}{The best partition found.}
+  \item{bestFit}{The fitness of the best partition.}
+  \item{searchHistroy}{Optimizer results indexed by iteration. Skipped iterations have no results.}
   \item{callUsed}{The call used to invoke the function, capturing the parameters passed.}
-  \item{initial.param}{A list of initial parameters used in the function call withiut the data.}
+  \item{initial.param}{A list of initial parameters used in the function call excluding the input data.}
 }
 }
 \description{
-The \code{upAndDownSearch} function performs an up-and-down search (increasing and lowering the number of clusters) on a given dataset, starting from an initial partition and fitness value. The function assumes that the higher fitness value is better. Experimental! The \code{stochBlockForUDS} is just a wrapper to \code{\link{stochBlock}} function to be used within \code{upAndDownSearch} function.
+The \code{upAndDownSearch} function performs an up-and-down search (increasing and lowering the number of clusters) on a given dataset, starting from an initial partition and fitness value. The function assumes that the higher fitness value is better. Experimental! \code{mergeAndSplit} is an alias for \code{upAndDownSearch}. Iterations without a valid split or merge are skipped. The \code{stochBlockForUDS} is just a wrapper to \code{\link{stochBlock}} function to be used within \code{upAndDownSearch} function.
 }
 \examples{
 # Create a synthetic network matrix

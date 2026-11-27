@@ -1,6 +1,6 @@
 #' Perform Up-and-Down Search Optimization
 #'
-#' The \code{upAndDownSearch} function performs an up-and-down search (increasing and lowering the number of clusters) on a given dataset, starting from an initial partition and fitness value. The function assumes that the higher fitness value is better. Experimental! The \code{stochBlockForUDS} is just a wrapper to \code{\link{stochBlock}} function to be used within \code{upAndDownSearch} function.
+#' The \code{upAndDownSearch} function performs an up-and-down search (increasing and lowering the number of clusters) on a given dataset, starting from an initial partition and fitness value. The function assumes that the higher fitness value is better. Experimental! \code{mergeAndSplit} is an alias for \code{upAndDownSearch}. Iterations without a valid split or merge are skipped. The \code{stochBlockForUDS} is just a wrapper to \code{\link{stochBlock}} function to be used within \code{upAndDownSearch} function.
 #'
 #' @importFrom stats runif
 #' @import blockmodeling
@@ -8,20 +8,22 @@
 #' @param data A data object (e.g., data frame or matrix) on which the search is performed.
 #' @param initPart Initial partition or configuration to start the search from. It can be a vector for simple datasets and a list of vectors for temporal or linked networks
 #' @param initFit Initial fitness value associated with the initial partition.
-#' @param optimFun A function used for optimization. A function must accept a data and a initial partition and return a list with an element \code{part} holding the final partition and an element \code{fit} fitness value. 
+#' @param optimFun A function used for optimization. A function must accept a data and a initial partition and return a list with an element \code{part} holding the final partition and an element \code{fit} fitness value.
 #' @param nRep Integer. The number of repetitions for the search algorithm. Defaults to 100.
 #' @param minPmove Numeric. The minimum probability of moving to a new partition when the fitness does not improve. Defaults to 0.2.
 #' @param pFitSumTreshMoveBest Numeric. The threshold for the sum of 1 - probabilities of moving to a new partition before reverting to the best partition. Defaults to 5.
-#' @param ... Additional paramters to optimFun.
+#' @param ... Additional arguments passed to \code{optimFun}.
+#' @param maxTry Integer. The maximum number of attempts to find a valid split. Defaults to 100.
+#' @param minCluSize Integer. The minimum size of each of the two clusters created by a split. Defaults to 1. The cluster must be at least twice as large as the minimum cluster size to be considered for splitting.
 #'
 #' @return A list with the following components:
 #' \describe{
 #'   \item{data}{The input data.}
-#'   \item{finalPart}{The final partition obtained.}
-#'   \item{finalFit}{The final fitness value after the search.}
-#'   \item{searchHistory}{A list containing the history of partitions and fitness values during the search.}
+#'   \item{bestPart}{The best partition found.}
+#'   \item{bestFit}{The fitness of the best partition.}
+#'   \item{searchHistroy}{Optimizer results indexed by iteration. Skipped iterations have no results.}
 #'   \item{callUsed}{The call used to invoke the function, capturing the parameters passed.}
-#'   \item{initial.param}{A list of initial parameters used in the function call withiut the data.}
+#'   \item{initial.param}{A list of initial parameters used in the function call excluding the input data.}
 #' }
 #' @examples
 #' # Create a synthetic network matrix
@@ -36,10 +38,10 @@
 #' initClu<-rep(1, times=n)
 #' initFit<-ICLStochBlock(M, initClu) # Initial fitness value
 #' # Using up-and-down search to optimise the partition
-#' res<-upAndDownSearch(data=M,initPart=initClu, initFit=initFit, optimFun=stochBlockForUDS, nRep=10) 
+#' res<-upAndDownSearch(data=M,initPart=initClu, initFit=initFit, optimFun=stochBlockForUDS, nRep=10)
 #' plotMat(res$data, clu=res$bestPart) # Have a look at the optimised parition
 #' print(res$bestFit) # Print the final fitness value
-#' 
+#'
 #' # Create a synthetic linked-network matrix
 #' set.seed(2022)
 #' library(blockmodeling)
@@ -52,10 +54,10 @@
 #' M12<-diag(n) # Linking network
 #' nn<-c(n,n)
 #' k<-c(2,2)
-#' Ml<-matrix(0, nrow=sum(nn),ncol=sum(nn)) 
+#' Ml<-matrix(0, nrow=sum(nn),ncol=sum(nn))
 #' Ml[1:n,1:n]<-M1
 #' Ml[n+1:n,n+1:n]<-M2
-#' Ml[n+1:n, 1:n]<-M12 
+#' Ml[n+1:n, 1:n]<-M12
 #' plotMat(Ml) # Linked network
 #' clu1<-rep(1, n)
 #' clu2<-rep(2, n)
@@ -66,93 +68,66 @@
 #' plotMat(res$data, clu=res$bestPart) # Have a look at the optimised parition
 #' print(res$bestFit) # Print the final fitness value
 #' @export
-upAndDownSearch<-function(data, initPart, initFit, optimFun, nRep=100, minPmove=0.2, pFitSumTreshMoveBest=5, ...){
+upAndDownSearch <- function(data, initPart, initFit, optimFun, nRep=100,
+                            minPmove=0.2, pFitSumTreshMoveBest=5, ...,
+                            maxTry=100, minCluSize=1) {
+  stopifnot(length(maxTry) == 1L, is.numeric(maxTry), is.finite(maxTry),
+            maxTry >= 1, maxTry == floor(maxTry),
+            length(minCluSize) == 1L, is.numeric(minCluSize), is.finite(minCluSize),
+            minCluSize >= 1, minCluSize == floor(minCluSize))
+
   callUsed <- match.call()
-  formal_args <- setdiff(names(formals()), "...")
-  evaluated_formals <- lapply(formal_args, function(x) eval.parent(substitute(x)))
-  names(evaluated_formals) <- formal_args
-  
-  # Capture evaluated ... arguments
-  dot_args <- list(...)
-  
-  # Combine all initial parameters
-  initial.param <- c(evaluated_formals, dot_args)
-  initial.param$data<-NULL
-  
-  searchHistroy<-list()
-  linked<-is.list(initPart)
-  bestPart<-curPart<-initPart
-  bestFit<-curFit<-initFit
-  if(linked) {
-    sets<-sapply(curPart, length)  
-  } else sets<-length(curPart)
-  pFitSum<-0
-  
-  
-  on.exit(return(list(data=data, bestPart=bestPart, bestFit=bestFit, searchHistroy=searchHistroy, callUsed=callUsed, initial.param=initial.param)))
-  
-  for(i in 1:nRep){
-    if(i%%2 == 1){ #odd iterations - try increasing number of clusters
-      # split one cluster
-      if(linked){
-        iSet<-sample(length(sets), prob = sets, size = 1)
-        while(TRUE){
-          newPar<-curPart
-          iClu<-sample(newPar[[iSet]],1)
-          maxK<-max(newPar[[iSet]])
-          iUnits<-which(newPar[[iSet]]==iClu)
-          iCluSize<-length(iUnits)
-          if(iCluSize>3){
-            selUnits<-rbinom(iCluSize, size = 1, prob=0.5)
-            if(sum(selUnits)>1 && (iCluSize-sum(selUnits))>1){
-              newPar[[iSet]][iUnits[selUnits]]<-maxK+1
-              break
-            }
-          }
-        }
-      }else{
-        while(TRUE){
-          newPar<-curPart
-          iClu<-sample(newPar,1)
-          maxK<-max(newPar)
-          iUnits<-which(newPar==iClu)
-          iCluSize<-length(iUnits)
-          if(iCluSize>3){
-            selUnits<-rbinom(iCluSize, size = 1, prob=0.5)==1
-            if(sum(selUnits)>1 && (iCluSize-sum(selUnits))>1){
-              newPar[iUnits[selUnits]]<-maxK+1
-              break
-            }
-          }
-        }
-      }
-    } else { #even iterations - try decreasing number of clusters
-      if(linked){
-        for(i2 in 1:3){
-          iSet<-sample(length(sets), prob = sets, size = 1)
-          if(length(unique(curPart[[iSet]]))<2) next
-          newPar<-curPart
-          clus<-unique(curPart[[iSet]])
-          iClu<-sample(clus,2)
-          newPar[[iSet]][newPar[[iSet]]==iClu[2]]<-iClu[1]
-          newPar[[iSet]]<-encodeToZeroIndexed(newPar[[iSet]])
+  formalArgs <- setdiff(names(formals()), c("data", "..."))
+  initial.param <- c(mget(formalArgs, envir=environment()), list(...))
+
+  searchHistroy <- list()
+  linked <- is.list(initPart)
+  bestPart <- curPart <- initPart
+  bestFit <- curFit <- initFit
+  pFitSum <- 0
+
+  for (i in seq_len(nRep)) {
+    cat(sprintf("Starting iteration %d/%d\n", i, nRep))
+    partitions <- if (linked) curPart else list(curPart)
+    sizes <- lengths(partitions)
+    if (i %% 2L == 1L) {
+      eligible <- which(vapply(partitions, function(partition) {
+        length(partition) > 0L && any(tabulate(match(partition, unique(partition))) >= 2 * minCluSize)
+      }, logical(1)))
+      if (!length(eligible)) next
+
+      split <- FALSE
+      for (attempt in seq_len(maxTry)) {
+        iSet <- eligible[sample.int(length(eligible), 1L, prob=sizes[eligible])]
+        partition <- partitions[[iSet]]
+        cluster <- partition[sample.int(length(partition), 1L)]
+        units <- which(partition == cluster)
+        if (length(units) < 2 * minCluSize) next
+
+        selected <- rbinom(length(units), size=1L, prob=0.5) == 1L
+        if (sum(selected) >= minCluSize && sum(!selected) >= minCluSize) {
+          partition[units[selected]] <- max(partition) + 1L
+          partitions[[iSet]] <- partition
+          split <- TRUE
           break
         }
-      }else{
-        if(length(unique(curPart))<2) next
-        newPar<-curPart
-        clus<-unique(curPart)
-        iClu<-sample(clus,2)
-        newPar[newPar==iClu[2]]<-iClu[1]
-        newPar<-encodeToZeroIndexed(newPar)
       }
+      if (!split) next
+    } else {
+      clusters <- lapply(partitions, unique)
+      eligible <- which(lengths(clusters) >= 2L)
+      if (!length(eligible)) next
+
+      iSet <- eligible[sample.int(length(eligible), 1L, prob=sizes[eligible])]
+      partition <- partitions[[iSet]]
+      toMerge <- sample(clusters[[iSet]], 2L)
+      partition[partition == toMerge[2L]] <- toMerge[1L]
+      partitions[[iSet]] <- encodeToZeroIndexed(partition)
     }
-    
-    
-    
-    iRes<-optimFun(data, newPar)
+
+    newPar <- if (linked) partitions else partitions[[1L]]
+    iRes<-optimFun(data, newPar, ...)
     searchHistroy[[i]]<-iRes
-    cat(sprintf("Iteration %d/%d\n", i, nRep))
     cat("Number of clusters:\n")
     cat(numClust(iRes$part))
     cat(sprintf("\nNew fitness %f\n", iRes$fit))
@@ -185,12 +160,18 @@ upAndDownSearch<-function(data, initPart, initFit, optimFun, nRep=100, minPmove=
         cat(numClust(bestPart))
         cat("\n")
       }
-      
+
     }
     cat(sprintf("Best fitness %f\n\n", bestFit))
   }
+
+  list(data=data, bestPart=bestPart, bestFit=bestFit, searchHistroy=searchHistroy,
+       callUsed=callUsed, initial.param=initial.param)
 }
 
+#' @rdname upAndDownSearch
+#' @export
+mergeAndSplit <- upAndDownSearch
 
 
 #' @rdname upAndDownSearch

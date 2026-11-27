@@ -3,6 +3,7 @@
 export(ICLStochBlock)
 export(findActiveParam)
 export(llStochBlock)
+export(mergeAndSplit)
 export(stochBlock)
 export(stochBlockForUDS)
 export(stochBlockKMint)
