@@ -1,0 +1,67 @@
+name: Install GitHub packages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install packages (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: release
+          windows-path-include-rtools: true
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev
+
+      - name: Follow the README installation instructions
+        shell: Rscript --vanilla {0}
+        env:
+          GITHUB_PAT: ${{ github.token }}
+        run: |
+          options(repos = c(CRAN = "https://cran.r-project.org"))
+          lib <- tempfile("github-packages-")
+          dir.create(lib)
+          Sys.setenv(R_LIBS_USER = lib)
+          .libPaths(lib, include.site = FALSE)
+
+          readme <- paste(readLines("README.md", warn = FALSE), collapse = "\n")
+          blocks <- regmatches(readme, gregexpr("(?ms)^```r\\n.*?^```$", readme, perl = TRUE))[[1]]
+          blocks <- sub("(?ms)^```r\\n(.*)\\n```$", "\\1", blocks, perl = TRUE)
+          setup <- blocks[grepl('install.packages("remotes")', blocks, fixed = TRUE)]
+          installs <- blocks[grepl("remotes::install_github(", blocks, fixed = TRUE)]
+          stopifnot(length(setup) == 1L, length(installs) == 1L)
+          eval(parse(text = setup))
+
+          # A subsequent push can move the default branch before this job installs.
+          sha <- Sys.getenv("GITHUB_SHA")
+          stopifnot(nzchar(sha), identical(repo, Sys.getenv("GITHUB_REPOSITORY")))
+          repo <- paste0(repo, "@", sha)
+          eval(parse(text = installs))
+
+          for (pkg in c("blockmodeling", "dBlockmodeling", "kmBlock", "StochBlock")) {
+            desc <- packageDescription(pkg, lib.loc = lib)
+            stopifnot(identical(desc$RemoteSha, sha),
+                      identical(desc$RemoteSubdir, paste0("pkg/", pkg)))
+            library(pkg, lib.loc = lib, character.only = TRUE)
+            message(pkg, " ", packageVersion(pkg, lib.loc = lib), " installed and loaded from ", sha)
+          }
