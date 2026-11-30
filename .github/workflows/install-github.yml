@@ -92,7 +92,7 @@ jobs:
           CHANGED_PACKAGES: ${{ needs.changes.outputs.packages }}
           GITHUB_PAT: ${{ github.token }}
         run: |
-          options(repos = c(CRAN = "https://cran.r-project.org"))
+          options(repos = c(CRAN = "https://cloud.r-project.org"), timeout = 180)
           lib <- tempfile("github-packages-")
           dir.create(lib)
           Sys.setenv(R_LIBS_USER = lib)
@@ -125,9 +125,9 @@ jobs:
           }
 
           for (pkg in targets) {
+            library(pkg, lib.loc = lib, character.only = TRUE)
             desc <- packageDescription(pkg, lib.loc = lib)
             stopifnot(identical(desc$RemoteSha, sha),
                       identical(desc$RemoteSubdir, paste0("pkg/", pkg)))
-            library(pkg, lib.loc = lib, character.only = TRUE)
             message(pkg, " ", packageVersion(pkg, lib.loc = lib), " installed and loaded from ", sha)
           }
