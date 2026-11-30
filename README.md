@@ -6,8 +6,7 @@ The former project website is in [www/](www/).
 
 ## Install from GitHub
 
-After `aleszib/blockmodeling` is published on GitHub, run the commands below.
-Each call installs the package from the specified subdirectory.
+Run the commands below to install packages from this GitHub repository.
 
 Install [remotes](https://remotes.r-lib.org/reference/install_github.html)
 once. The packages contain compiled code and require a toolchain for building
@@ -28,10 +27,15 @@ Run only the calls for the packages you need. To use the version of
 
 ```r
 remotes::install_github(repo, subdir = "pkg/blockmodeling")
-remotes::install_github(repo, subdir = "pkg/dBlockmodeling")
-remotes::install_github(repo, subdir = "pkg/kmBlock")
-remotes::install_github(repo, subdir = "pkg/StochBlock")
+remotes::install_github(repo, subdir = "pkg/dBlockmodeling", force = TRUE)
+remotes::install_github(repo, subdir = "pkg/kmBlock", force = TRUE)
+remotes::install_github(repo, subdir = "pkg/StochBlock", force = TRUE)
 ```
+
+Keep `force = TRUE` for the packages in the last three calls. When
+`blockmodeling` is already installed from the same commit, `remotes` can
+skip those calls because the repository and the `blockmodeling` package
+have the same name.
 
 The calls use the GitHub repository's default branch. To install from a
 specific branch, tag, or commit, pass it as `ref`.
