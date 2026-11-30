@@ -8,7 +8,60 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Find changed packages
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.paths.outputs.packages }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare the trees before and after the push
+        id: paths
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          packages=(blockmodeling dBlockmodeling kmBlock StochBlock)
+          selected=()
+          if git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            paths="$RUNNER_TEMP/changed-paths"
+            git diff --no-renames --name-only -z "$BEFORE" "$GITHUB_SHA" > "$paths"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                README.md|.github/workflows/install-github.yml)
+                  selected=("${packages[@]}")
+                  break
+                  ;;
+                pkg/*/*)
+                  package_path="${path#pkg/}"
+                  selected+=("${package_path%%/*}")
+                  ;;
+              esac
+            done < "$paths"
+          else
+            selected=("${packages[@]}")
+          fi
+
+          # Keep only the four packages covered by the README, in README order.
+          targets=()
+          for package in "${packages[@]}"; do
+            for changed in "${selected[@]}"; do
+              if [[ "$package" == "$changed" ]]; then
+                targets+=("$package")
+                break
+              fi
+            done
+          done
+          echo "packages=${targets[*]}" >> "$GITHUB_OUTPUT"
+          echo "Packages to check: ${targets[*]:-(none)}"
+
   install:
+    needs: changes
+    if: needs.changes.outputs.packages != ''
     name: Install packages (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -36,6 +89,7 @@ jobs:
       - name: Follow the README installation instructions
         shell: Rscript --vanilla {0}
         env:
+          CHANGED_PACKAGES: ${{ needs.changes.outputs.packages }}
           GITHUB_PAT: ${{ github.token }}
         run: |
           options(repos = c(CRAN = "https://cran.r-project.org"))
@@ -56,9 +110,21 @@ jobs:
           sha <- Sys.getenv("GITHUB_SHA")
           stopifnot(nzchar(sha), identical(repo, Sys.getenv("GITHUB_REPOSITORY")))
           repo <- paste0(repo, "@", sha)
-          eval(parse(text = installs))
+          targets <- strsplit(Sys.getenv("CHANGED_PACKAGES"), " ", fixed = TRUE)[[1]]
+          required <- targets
+          if (any(targets %in% c("kmBlock", "StochBlock"))) {
+            required <- union("blockmodeling", required)
+          }
 
-          for (pkg in c("blockmodeling", "dBlockmodeling", "kmBlock", "StochBlock")) {
+          calls <- parse(text = installs)
+          subdirs <- vapply(calls, function(call) as.list(call)[["subdir"]], character(1))
+          required_dirs <- paste0("pkg/", required)
+          stopifnot(length(targets) > 0L, !anyDuplicated(subdirs), all(required_dirs %in% subdirs))
+          for (call in calls[subdirs %in% required_dirs]) {
+            eval(call)
+          }
+
+          for (pkg in targets) {
             desc <- packageDescription(pkg, lib.loc = lib)
             stopifnot(identical(desc$RemoteSha, sha),
                       identical(desc$RemoteSubdir, paste0("pkg/", pkg)))
