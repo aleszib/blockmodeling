@@ -13,6 +13,9 @@ once. The packages contain compiled code and require a toolchain for building
 R packages from source. On Windows, install the
 [Rtools version that matches your R installation](https://cran.r-project.org/bin/windows/Rtools/).
 On macOS, see the [R development tools](https://cran.r-project.org/bin/macosx/tools/).
+On Debian or Ubuntu, building `kmBlock` or `StochBlock` and their dependencies
+from source also requires the BLAS and LAPACK development libraries
+(`libblas-dev` and `liblapack-dev`).
 
 ```r
 install.packages("remotes")
