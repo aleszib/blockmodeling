@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choose an R package for blockmodeling, explore its function reference, and run a short example.">
+  <title>Blockmodeling in R</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Blockmodeling in R</a>
+      <ul>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#key-publications">Publications</a></li>
+        <li><a href="#quick-start">Examples</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="https://github.com/aleszib/blockmodeling">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div>
+          <h1>Blockmodeling<br>in R</h1>
+          <p>Find groups of nodes with similar patterns of ties. Explore four R packages for generalized, deterministic, k-means and stochastic blockmodeling.</p>
+          <div class="hero-links">
+            <a class="button" href="#packages">Find a package</a>
+            <a class="text-link" href="#quick-start">Run an example</a>
+          </div>
+        </div>
+        <figure class="matrix">
+          <img src="assets/example-network.png" width="576" height="576" alt="An adjacency matrix with dense ties in the upper-left and lower-right blocks and sparser ties between them.">
+          <figcaption>
+            <strong>Adjacency matrix</strong>
+            <span>24 simulated nodes in two groups</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="packages" aria-labelledby="packages-heading">
+      <div class="section-intro">
+        <h2 id="packages-heading">Choose a package</h2>
+        <p>Start with the structure of your network and the type of model you want to fit.</p>
+      </div>
+      <div class="package-grid">
+        {{PACKAGES}}
+      </div>
+    </section>
+
+    <div class="publication-band">
+      <div class="wrap section">
+      <section id="key-publications" class="publication-section" aria-labelledby="key-publications-heading">
+        <h2 id="key-publications-heading">Key publications</h2>
+        <ul class="publication-list">
+          <li>
+            <p class="publication-topic"><code>blockmodeling</code></p>
+            <h3><a href="https://doi.org/10.1016/j.socnet.2006.04.002">Generalized blockmodeling of valued networks</a></h3>
+            <p class="publication-meta">Aleš Žiberna · 2007 · Social Networks</p>
+            <p>The methodological basis for generalized blockmodeling of valued ties.</p>
+          </li>
+          <li>
+            <p class="publication-topic"><code>blockmodeling</code></p>
+            <h3><a href="https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-UEDMPKV3">blockmodeling: An R package for generalized blockmodeling</a></h3>
+            <p class="publication-meta">Miha Matjašič, Marjan Cugmas and Aleš Žiberna · 2020 · Metodološki zvezki</p>
+            <p>A practical introduction to the package with an empirical example.</p>
+          </li>
+          <li>
+            <p class="publication-topic"><code>dBlockmodeling</code></p>
+            <h3><a href="https://doi.org/10.1111/bmsp.12192">Deterministic blockmodelling of signed and two-mode networks: A tutorial with software and psychological examples</a></h3>
+            <p class="publication-meta">Michael J. Brusco, Patrick Doreian and Douglas Steinley · 2021 · British Journal of Mathematical and Statistical Psychology</p>
+            <p>The main reference for the package’s deterministic methods.</p>
+          </li>
+          <li>
+            <p class="publication-topic"><code>kmBlock</code></p>
+            <h3><a href="https://doi.org/10.1016/j.socnet.2019.10.006">k-means-based algorithm for blockmodeling linked networks</a></h3>
+            <p class="publication-meta">Aleš Žiberna · 2020 · Social Networks</p>
+            <p>Introduces the k-means approach implemented in the package.</p>
+          </li>
+          <li>
+            <p class="publication-topic"><code>StochBlock</code></p>
+            <h3><a href="https://doi.org/10.1016/j.socnet.2022.02.001">Stochastic blockmodeling of linked networks</a></h3>
+            <p class="publication-meta">Damjan Škulj and Aleš Žiberna · 2022 · Social Networks</p>
+            <p>Describes the stochastic model and the use of weighted likelihood for linked networks.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="further-reading" class="publication-section" aria-labelledby="further-reading-heading">
+        <h2 id="further-reading-heading">Further reading</h2>
+        <ul class="publication-list">
+          <li>
+            <p class="publication-topic">Regular equivalence</p>
+            <h3><a href="https://doi.org/10.1080/00222500701790207">Direct and indirect approaches to blockmodeling of valued networks in terms of regular equivalence</a></h3>
+            <p class="publication-meta">Aleš Žiberna · 2008 · The Journal of Mathematical Sociology</p>
+            <p>Compares direct and indirect approaches, including REGE.</p>
+            <p class="publication-packages">Related package <a href="pkg/blockmodeling/reference/index.html"><code>blockmodeling</code></a></p>
+          </li>
+          <li>
+            <p class="publication-topic">Multilevel networks</p>
+            <h3><a href="https://doi.org/10.1016/j.socnet.2014.04.002">Blockmodeling of multilevel networks</a></h3>
+            <p class="publication-meta">Aleš Žiberna · 2014 · Social Networks</p>
+            <p>Examines ways to model multiple levels and the ties between them.</p>
+            <p class="publication-packages">Related package <a href="pkg/blockmodeling/reference/index.html"><code>blockmodeling</code></a></p>
+          </li>
+          <li>
+            <p class="publication-topic">Sparse networks</p>
+            <h3><a href="https://www.dlib.si/details/URN%3ANBN%3ASI%3Adoc-OU7NSTWS">Generalized blockmodeling of sparse networks</a></h3>
+            <p class="publication-meta">Aleš Žiberna · 2013 · Metodološki zvezki, 10(2), 99–119</p>
+            <p>Explains why empty and sparse nonempty blocks are difficult to distinguish and presents approaches for sparse binary networks.</p>
+            <p class="publication-packages">Related package <a href="pkg/blockmodeling/reference/index.html"><code>blockmodeling</code></a></p>
+          </li>
+          <li>
+            <p class="publication-topic">Evaluating blockmodels</p>
+            <h3><a href="https://doi.org/10.1007/s10260-021-00595-1">The Relative Fit measure for evaluating a blockmodel</a></h3>
+            <p class="publication-meta">Marjan Cugmas, Aleš Žiberna and Anuška Ferligoj · 2021 · Statistical Methods &amp; Applications</p>
+            <p>Introduces the measure computed by the blockmodeling package’s <code>RF()</code> function.</p>
+            <p class="publication-packages">Related package <a href="pkg/blockmodeling/reference/index.html"><code>blockmodeling</code></a></p>
+          </li>
+          <li>
+            <p class="publication-topic">Dynamic networks</p>
+            <h3><a href="https://doi.org/10.1016/j.jocs.2026.103025">Evaluation of approaches for blockmodeling symmetric dynamic networks with incomers and outgoers</a></h3>
+            <p class="publication-meta">Marjan Cugmas and Aleš Žiberna · 2026 · Journal of Computational Science</p>
+            <p>Compares approaches for networks whose membership changes over time.</p>
+            <p class="publication-packages">Related packages <a href="pkg/blockmodeling/reference/index.html"><code>blockmodeling</code></a>, <a href="pkg/kmBlock/reference/index.html"><code>kmBlock</code></a></p>
+          </li>
+        </ul>
+      </section>
+      </div>
+    </div>
+
+    <section class="example-section" id="quick-start" aria-labelledby="examples-heading">
+      <div class="wrap section">
+        <div class="section-intro">
+          <h2 id="examples-heading">Quick starts</h2>
+          <p>Each example fits one model and shows how to inspect the result. Install the corresponding package before running its code.</p>
+        </div>
+        <div class="examples">
+          {{EXAMPLES}}
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section install" id="install" aria-labelledby="install-heading">
+      <div class="section-intro">
+        <h2 id="install-heading">Install</h2>
+        <p>Run the commands for the packages you need.</p>
+      </div>
+      <div class="install-grid">
+        <section aria-labelledby="cran-heading">
+          <h3 id="cran-heading">CRAN releases</h3>
+          <pre><code>install.packages(c("blockmodeling", "dBlockmodeling",
+                   "kmBlock", "StochBlock"))</code></pre>
+          <p>Each package page on CRAN lists its published version and available binaries.</p>
+        </section>
+        <section aria-labelledby="github-heading">
+          <h3 id="github-heading">Development versions on GitHub</h3>
+          <pre><code>{{INSTALL}}</code></pre>
+          <p>Install <code>blockmodeling</code> first if you want to use its GitHub version with <code>kmBlock</code> or <code>StochBlock</code>. Keep <code>force = TRUE</code> on the last three calls because <code>remotes</code> can otherwise skip them after installing <code>blockmodeling</code> from the same commit.</p>
+          <p>These packages contain compiled code. On Windows, use <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools for your version of R</a>. On macOS, see the <a href="https://cran.r-project.org/bin/macosx/tools/">R development tools</a>. On Debian or Ubuntu, building <code>kmBlock</code> and <code>StochBlock</code> with their dependencies also requires <code>libblas-dev</code> and <code>liblapack-dev</code>.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-layout">
+      <p><strong>Blockmodeling in R</strong><br>R packages maintained by Aleš Žiberna</p>
+      <ul>
+        <li><a href="https://github.com/aleszib/blockmodeling">Source on GitHub</a></li>
+        <li><a href="https://github.com/aleszib/blockmodeling/issues">Report an issue</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script>
+    function openExample() {
+      const example = document.getElementById(location.hash.slice(1));
+      if (example instanceof HTMLDetailsElement) example.open = true;
+    }
+    openExample();
+    addEventListener("hashchange", openExample);
+  </script>
+</body>
+</html>

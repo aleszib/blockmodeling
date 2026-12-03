@@ -2,7 +2,7 @@
 
 This repository contains the source code and imported R-Forge history for
 eight R packages. Each package has its own directory under `pkg/`.
-The former project website is in [www/](www/).
+See the [project website](https://aleszib.github.io/blockmodeling/) for package documentation and quick starts.
 
 ## Install from GitHub
 

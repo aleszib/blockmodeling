@@ -1,0 +1,95 @@
+name: Publish package documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "README.md"
+      - "website/**"
+      - "pkg/blockmodeling/**"
+      - "pkg/dBlockmodeling/**"
+      - "pkg/kmBlock/**"
+      - "pkg/StochBlock/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      pages: read
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        id: pages
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: release
+          use-public-rspm: true
+          cran: https://cloud.r-project.org
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc gfortran \
+            libblas-dev liblapack-dev libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
+            libpng-dev libtiff-dev libjpeg-dev
+
+      - name: Install R dependencies
+        shell: Rscript {0}
+        run: |
+          options(timeout = 180)
+          install.packages("pkgdown")
+          stopifnot(requireNamespace("pkgdown", quietly = TRUE))
+          packages <- c("blockmodeling", "dBlockmodeling", "kmBlock", "StochBlock")
+          dependencies <- unlist(lapply(packages, function(pkg) {
+            deps <- desc::desc_get_deps(file.path("pkg", pkg, "DESCRIPTION"))
+            deps$package[deps$type %in% c("Depends", "Imports", "LinkingTo")]
+          }))
+          dependencies <- setdiff(unique(dependencies), c("R", packages))
+          missing <- setdiff(dependencies, rownames(installed.packages()))
+          if (length(missing)) install.packages(missing)
+          stopifnot(all(vapply(dependencies, requireNamespace, logical(1), quietly = TRUE)))
+
+      - name: Build pkgdown references and run quick starts
+        working-directory: website
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          Rscript --vanilla build-reference.R ..
+          Rscript --vanilla check-examples.R
+          python build-portal.py ..
+
+      - name: Upload the generated site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
