@@ -45,7 +45,7 @@ unlistPar<-function(part){
 #'\item{err}{- weighted log-likelihood.}
 #'\item{ICL}{Integrated Criterion Likelihood for this partition}
 #'
-#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1371/journal.pcbi.1005697}.
+#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1016/j.socnet.2022.02.001}.
 #' 
 #' @author \enc{Aleš, Žiberna}{Ales Ziberna}
 #' 
@@ -255,7 +255,7 @@ stochBlock<-function(M,
 #'
 #' @return - the value of the log-likelihood criterion for the partition \code{clu} on the network represented by \code{M} for binary stochastic blockmodel.
 #' 
-#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1371/journal.pcbi.1005697}.
+#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1016/j.socnet.2022.02.001}.
 #' 
 #' @author \enc{Aleš, Žiberna}{Ales Ziberna}
 #' 
@@ -449,7 +449,7 @@ llStochBlock<-function(M,
 #' It should be noted that the time needed to optimise the partition depends on the number of units (aka nodes) in the networks as well as the number of clusters
 #' due to the underlying algorithm. Hence, partitioning networks with 100 units and large number of blocks (e.g., >5) can take a long time (from 20 minutes to a few hours or even days).
 #' 
-#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1371/journal.pcbi.1005697}.
+#' @references Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1016/j.socnet.2022.02.001}.
 #' 
 #' @author \enc{Aleš, Žiberna}{Ales Ziberna}
 #' 

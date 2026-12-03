@@ -1,6 +1,11 @@
 Package: kmBlock
 Title: k-means like blockmodeling of one-mode and linked networks
 
+2026
+Version: 0.1.5
+Date: 2026-12-03
+Corrected the volume and page range of the main methods paper.
+
 2025
 Version: 0.1.4
 Date: 2025-07-23

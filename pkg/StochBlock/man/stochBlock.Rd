@@ -103,7 +103,7 @@ plot(res) # Have a look at the optimised parition
 
 }
 \references{
-Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1371/journal.pcbi.1005697}.
+Škulj, D., & Žiberna, A. (2022). Stochastic blockmodeling of linked networks. Social Networks, 70, 240-252, \doi{10.1016/j.socnet.2022.02.001}.
 }
 \seealso{
 \code{\link{stochBlockORP}}

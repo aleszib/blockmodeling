@@ -9,15 +9,14 @@ autText<-format(aut, include = c("family", "given"),
 
 bibentry(bibtype = "Article",
 	title = "k-means-based algorithm for blockmodeling linked networks",
-	volume = "29",
+	volume = "61",
 	shorttitle = "k-means-based algorithm for blockmodeling linked networks",
 	doi = "10.1016/j.socnet.2019.10.006",
 	journal = "Social Networks",
 	author = as.person("Aleš Žiberna"),
 	year = "2020",
-	number = "2",
 	pages = "153--169",
-	textVersion= "Žiberna, Aleš (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks 32(1), 105-126."
+	textVersion= "Žiberna, Aleš (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks, 61, 153-169."
 )
 
 bibentry(bibtype="Manual",

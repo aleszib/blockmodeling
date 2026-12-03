@@ -299,7 +299,7 @@ critFunKmeans<-function(M,
 #' It should be noted that the time needed to optimize the partition depends on the number of units (aka nodes) in the networks as well as the number of clusters
 #' due to the underlying algorithm. Hence, partitioning networks with several hundred units and large number of blocks (e.g., >5) can take a long time (from 20 minutes to a few hours or even days).
 #' 
-#' @references Žiberna, Aleš (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks 32(1), 105-126, \doi{10.1016/j.socnet.2019.10.006}.
+#' @references Žiberna, Aleš (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks, 61, 153-169, \doi{10.1016/j.socnet.2019.10.006}.
 #' 
 #' @author \enc{Aleš, Žiberna}{Ales Ziberna}
 #' @seealso \code{\link{kmBlockC}}
@@ -570,6 +570,6 @@ kmBlockORPC<-function(M, #a square matrix
 
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage('To cite \"', pkgname, '\" in publications please use package citation and the following article:\n\n\n\n',
-                        '\u017Diberna, Ale\u0161 (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks 32(1), 105-126.\n\n\n\n',
+                        '\u017Diberna, Ale\u0161 (2020). k-means-based algorithm for blockmodeling linked networks. Social Networks, 61, 153-169.\n\n\n\n',
                         'To see these entries in BibTeX format, use "print(<citation>, bibtex=TRUE)", "toBibtex(.)", or set "options(citation.bibtex.max=999)".')
 }

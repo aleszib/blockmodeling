@@ -23,7 +23,7 @@
 #' res
 #' @author Michael Brusco
 #' @references
-#' Brusco, M. J., Doreian, P., & Steinley, D. (2019). Deterministic blockmodeling of signed and two-mode networks: a tutorial with psychological examples. \emph{British Journal of Mathematical and Statistical Psychology}.
+#' Brusco, M. J., Doreian, P., & Steinley, D. (2021). Deterministic blockmodelling of signed and two-mode networks: A tutorial with software and psychological examples. \emph{British Journal of Mathematical and Statistical Psychology}, 74(1), 34-63. \doi{10.1111/bmsp.12192}.
 #'
 #' Doreian, P., Batagelj, V., & Ferligoj, A. (2004). Generalized blockmodeling of two-mode network data. \emph{Social Networks}, 26, 29-53. doi:10.1016/j.socnet.2004.01.002
 #'

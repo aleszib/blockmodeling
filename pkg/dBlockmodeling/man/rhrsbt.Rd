@@ -35,7 +35,7 @@ res <- rhrsbt(A = sampsonT3, C = 3, TLIMIT = 1)
 res
 }
 \references{
-Brusco, M. J., Doreian, P., & Steinley, D. (2019). Deterministic blockmodeling of signed and two-mode networks: a tutorial with psychological examples. \emph{British Journal of Mathematical and Statistical Psychology}.
+Brusco, M. J., Doreian, P., & Steinley, D. (2021). Deterministic blockmodelling of signed and two-mode networks: A tutorial with software and psychological examples. \emph{British Journal of Mathematical and Statistical Psychology}, 74(1), 34-63. \doi{10.1111/bmsp.12192}.
 
 Doreian, P., & Mrvar, A. (2009). Partitioning signed social networks. \emph{Social Networks}, 31, 1-11. http://dx.doi.org/10.1016/j.socnet.2008.08.001
 }
